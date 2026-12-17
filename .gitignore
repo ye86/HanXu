@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env*
+*.zip
+*.docx
+*.pem
+*.key
+*.log
+*.sqlite*
+.DS_Store
+.vscode/
+.idea/
+练习/

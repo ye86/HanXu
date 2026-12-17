@@ -1,0 +1,54 @@
+(* 汉序 0.1-edu.1。词法终结符由规范 HX-010 至 HX-032 定义。
+   NL: 逻辑换行；INDENT/DEDENT: 缩进记号；EOF: 文件结束。
+   IDENT: 非保留标识符；INT/DECIMAL: 数值记号；STRING: 已解码文本记号。
+   空白、注释、空行已由词法层处理；括号内不发出 NL。
+   此为 EBNF 源文件，不是特定解析器生成器的配置。
+*)
+program = { top_item }, EOF ;
+top_item = function_def | statement ;
+function_def = "函数", IDENT, "(", [ parameters ], ")",
+               [ "返回", type ], block ;
+parameters = parameter, { ",", parameter }, [ "," ] ;
+parameter = IDENT, "为", type ;
+type = "整数" | "小数" | "布尔" | "文本"
+     | "可空", "[", type, "]"
+     | "列表", "[", type, "]"
+     | "字典", "[", key_type, ",", type, "]" ;
+key_type = "整数" | "文本" ;
+block = ":", NL, INDENT, statement, { statement }, DEDENT ;
+statement = simple, NL | conditional | range_loop | each_loop | while_loop ;
+simple = declaration | assignment | return_stmt | call_stmt
+       | "跳出" | "继续" | "跳过" ;
+declaration = "声明变量", IDENT, "为", type, [ expression ] ;
+assignment = target, assign_op, expression ;
+target = IDENT, { "[", expression, "]" } ;
+assign_op = "=" | "+=" | "-=" | "*=" | "/=" | "//=" | "%=" ;
+return_stmt = "返回", [ expression ] ;
+call_stmt = call ;
+conditional = expression, "时", block,
+              { "另外", expression, "时", block }, [ "否则", block ] ;
+range_loop = "循环", IDENT, [ "从", expression ], "到", expression,
+             [ "步长", expression ], block ;
+each_loop = "循环", IDENT, "在", expression, block ;
+while_loop = "循环", "当", expression, block ;
+expression = or_expr ;
+or_expr = and_expr, { "或", and_expr } ;
+and_expr = not_expr, { "且", not_expr } ;
+not_expr = "反", not_expr | comparison ;
+comparison = sum, [ compare_op, sum ] ;
+compare_op = "==" | "!=" | "<" | "<=" | ">" | ">="
+           | "等于" | "不等于" | "小于" | "小于等于"
+           | "大于" | "大于等于" | "在" | "不在" ;
+sum = product, { ("+" | "-"), product } ;
+product = unary, { ("*" | "/" | "//" | "%" | "整除"), unary } ;
+unary = ("+" | "-"), unary | postfix ;
+postfix = primary, { "[", expression, "]" } ;
+primary = call | IDENT | INT | DECIMAL | STRING | "真" | "假" | "无"
+        | "(", expression, ")" | list_literal | dict_literal ;
+call = callable_name, "(", [ arguments ], ")" ;
+callable_name = IDENT | "整数" | "小数" | "文本"
+              | "布尔" | "列表" | "字典" ;
+arguments = expression, { ",", expression }, [ "," ] ;
+list_literal = "[", [ arguments ], "]" ;
+dict_literal = "{", [ entry, { ",", entry }, [ "," ] ], "}" ;
+entry = expression, ":", expression ;
